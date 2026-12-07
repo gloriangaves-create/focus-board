@@ -1,0 +1,15 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE folders
+.vscode/
+.idea/
+
+# Logs & temporary files
+*.log
+npm-debug.log*
+node_modules/

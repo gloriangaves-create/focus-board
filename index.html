@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusBoard — Канбан-дошка та Pomodoro-таймер</title>
+  <meta name="description" content="FocusBoard — мінімалістичний український таск-менеджер і Канбан-дошка з вбудованим Pomodoro-таймером для глибокого фокусу та продуктивної роботи.">
+  <meta name="theme-color" content="#f7f5f0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23336b52'/%3E%3Cpath d='M9 10h14v3H9zm0 5h9v3H9zm0 5h12v3H9z' fill='%23f8f6f2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+          <line x1="15" y1="3" x2="15" y2="21"></line>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1 class="site-title">FocusBoard</h1>
+        <p class="site-subtitle">Канбан-простір і ритм фокусу</p>
+      </div>
+    </div>
+
+    <div class="header-toolbar" role="toolbar" aria-label="Пошук, фільтри та керування дошкою">
+      <div class="search-field">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="search"
+          id="search-input"
+          class="input-control search-input"
+          placeholder="Пошук за назвою або тегом… (/)"
+          aria-label="Пошук задач за назвою або тегом"
+          autocomplete="off"
+        >
+        <button type="button" id="clear-search-btn" class="icon-btn clear-search-btn" title="Очистити пошук" aria-label="Очистити пошук" hidden>
+          ✕
+        </button>
+      </div>
+
+      <div class="filter-field">
+        <label for="priority-filter" class="sr-only">Фільтр за пріоритетом</label>
+        <select id="priority-filter" class="select-control" aria-label="Фільтр за пріоритетом">
+          <option value="all">Усі пріоритети</option>
+          <option value="high">Високий пріоритет</option>
+          <option value="medium">Середній пріоритет</option>
+          <option value="low">Низький пріоритет</option>
+        </select>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="new-task-btn" class="btn btn-primary" title="Створити нову задачу (клавіша N)">
+          <span aria-hidden="true">+</span>
+          <span>Нова задача</span>
+          <kbd class="shortcut-hint" aria-hidden="true">N</kbd>
+        </button>
+
+        <div class="data-menu-wrapper">
+          <button
+            type="button"
+            id="board-menu-btn"
+            class="btn btn-secondary"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="board-menu-dropdown"
+            title="Дані та резервні копії"
+          >
+            <span>Дані</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="board-menu-dropdown" class="dropdown-menu" role="menu" hidden>
+            <button type="button" id="export-json-btn" class="dropdown-item" role="menuitem">
+              Експортувати JSON
+            </button>
+            <button type="button" id="import-json-btn" class="dropdown-item" role="menuitem">
+              Імпортувати JSON
+            </button>
+            <hr class="dropdown-divider">
+            <button type="button" id="reset-demo-btn" class="dropdown-item dropdown-item-danger" role="menuitem">
+              Відновити демо-дошку
+            </button>
+          </div>
+          <input type="file" id="import-file-input" accept="application/json,.json" hidden>
+        </div>
+
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="btn btn-icon-only"
+          title="Перемкнути тему оформлення"
+          aria-label="Перемкнути світлу або темну тему"
+        >
+          <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace-layout">
+    <main class="board-area" aria-label="Канбан-дошка задач">
+      <div id="active-filter-banner" class="filter-banner" hidden>
+        <span id="active-filter-text">Фільтр активний</span>
+        <button type="button" id="reset-filters-btn" class="link-btn">Скинути фільтри</button>
+      </div>
+
+      <div class="kanban-grid" id="kanban-grid">
+        <section class="kanban-column" data-column="todo" aria-labelledby="col-heading-todo">
+          <header class="column-header">
+            <div class="column-title-group">
+              <span class="column-dot dot-todo" aria-hidden="true"></span>
+              <h2 id="col-heading-todo" class="column-title">До виконання</h2>
+              <span id="count-todo" class="column-count" aria-label="Кількість задач">0</span>
+            </div>
+            <button type="button" id="quick-add-todo" class="column-add-btn" data-add-column="todo" title="Додати задачу в «До виконання»" aria-label="Додати задачу в колонку До виконання">
+              +
+            </button>
+          </header>
+          <div id="list-todo" class="task-list" data-column="todo" role="list" aria-label="Список задач: До виконання"></div>
+        </section>
+
+        <section class="kanban-column" data-column="in-progress" aria-labelledby="col-heading-in-progress">
+          <header class="column-header">
+            <div class="column-title-group">
+              <span class="column-dot dot-in-progress" aria-hidden="true"></span>
+              <h2 id="col-heading-in-progress" class="column-title">У роботі</h2>
+              <span id="count-in-progress" class="column-count" aria-label="Кількість задач">0</span>
+            </div>
+            <button type="button" id="quick-add-in-progress" class="column-add-btn" data-add-column="in-progress" title="Додати задачу в «У роботі»" aria-label="Додати задачу в колонку У роботі">
+              +
+            </button>
+          </header>
+          <div id="list-in-progress" class="task-list" data-column="in-progress" role="list" aria-label="Список задач: У роботі"></div>
+        </section>
+
+        <section class="kanban-column" data-column="review" aria-labelledby="col-heading-review">
+          <header class="column-header">
+            <div class="column-title-group">
+              <span class="column-dot dot-review" aria-hidden="true"></span>
+              <h2 id="col-heading-review" class="column-title">Перевірка</h2>
+              <span id="count-review" class="column-count" aria-label="Кількість задач">0</span>
+            </div>
+            <button type="button" id="quick-add-review" class="column-add-btn" data-add-column="review" title="Додати задачу в «Перевірка»" aria-label="Додати задачу в колонку Перевірка">
+              +
+            </button>
+          </header>
+          <div id="list-review" class="task-list" data-column="review" role="list" aria-label="Список задач: Перевірка"></div>
+        </section>
+
+        <section class="kanban-column" data-column="done" aria-labelledby="col-heading-done">
+          <header class="column-header">
+            <div class="column-title-group">
+              <span class="column-dot dot-done" aria-hidden="true"></span>
+              <h2 id="col-heading-done" class="column-title">Готово</h2>
+              <span id="count-done" class="column-count" aria-label="Кількість задач">0</span>
+            </div>
+            <button type="button" id="quick-add-done" class="column-add-btn" data-add-column="done" title="Додати задачу в «Готово»" aria-label="Додати задачу в колонку Готово">
+              +
+            </button>
+          </header>
+          <div id="list-done" class="task-list" data-column="done" role="list" aria-label="Список задач: Готово"></div>
+        </section>
+      </div>
+    </main>
+
+    <aside class="pomodoro-dock" id="pomodoro-dock" aria-labelledby="pomodoro-heading">
+      <div class="dock-header">
+        <div>
+          <h2 id="pomodoro-heading" class="dock-title">Pomodoro-таймер</h2>
+          <p id="pomodoro-cycle-label" class="dock-subtitle">Цикл 1 із 4</p>
+        </div>
+        <div class="dock-utility-btns">
+          <button
+            type="button"
+            id="pomodoro-mute-btn"
+            class="icon-btn"
+            title="Увімкнути або вимкнути звуковий сигнал"
+            aria-label="Перемкнути звук таймера"
+            aria-pressed="false"
+          >
+            <svg id="sound-on-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="sound-off-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="pomodoro-settings-toggle-btn"
+            class="icon-btn"
+            title="Налаштування тривалості таймера"
+            aria-label="Відкрити налаштування таймера"
+            aria-expanded="false"
+            aria-controls="pomodoro-settings-panel"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="Режими Pomodoro">
+        <button type="button" id="mode-focus-btn" class="mode-tab is-active" data-mode="focus" role="tab" aria-selected="true">
+          Фокус
+        </button>
+        <button type="button" id="mode-short-btn" class="mode-tab" data-mode="shortBreak" role="tab" aria-selected="false">
+          Коротка перерва
+        </button>
+        <button type="button" id="mode-long-btn" class="mode-tab" data-mode="longBreak" role="tab" aria-selected="false">
+          Довга перерва
+        </button>
+      </div>
+
+      <div class="timer-ring-container">
+        <svg class="timer-svg" width="208" height="208" viewBox="0 0 208 208" aria-hidden="true">
+          <circle class="timer-ring-track" cx="104" cy="104" r="90"></circle>
+          <circle id="timer-ring-progress" class="timer-ring-progress" cx="104" cy="104" r="90"></circle>
+        </svg>
+        <div class="timer-readout">
+          <span id="timer-display" class="timer-digits" aria-live="off">25:00</span>
+          <span id="timer-status-text" class="timer-mode-caption">Готовий до фокусу</span>
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <button type="button" id="timer-reset-btn" class="btn btn-secondary btn-compact" title="Скинути поточний таймер" aria-label="Скинути таймер">
+          Скинути
+        </button>
+        <button type="button" id="timer-start-btn" class="btn btn-primary timer-main-btn">
+          Старт
+        </button>
+        <button type="button" id="timer-skip-btn" class="btn btn-secondary btn-compact" title="Перейти до наступного етапу" aria-label="Пропустити етап">
+          Далі →
+        </button>
+      </div>
+
+      <form id="pomodoro-settings-panel" class="timer-settings-form" hidden>
+        <h3 class="settings-title">Тривалість сесій (хв)</h3>
+        <div class="settings-grid">
+          <label class="settings-field" for="setting-focus-min">
+            <span>Фокус</span>
+            <input type="number" id="setting-focus-min" class="input-control mono-input" min="1" max="120" value="25" required>
+          </label>
+          <label class="settings-field" for="setting-short-min">
+            <span>Коротка</span>
+            <input type="number" id="setting-short-min" class="input-control mono-input" min="1" max="45" value="5" required>
+          </label>
+          <label class="settings-field" for="setting-long-min">
+            <span>Довга</span>
+            <input type="number" id="setting-long-min" class="input-control mono-input" min="1" max="90" value="15" required>
+          </label>
+        </div>
+        <div class="settings-actions">
+          <button type="button" id="cancel-timer-settings-btn" class="btn btn-secondary btn-compact">Скасувати</button>
+          <button type="submit" id="save-timer-settings-btn" class="btn btn-primary btn-compact">Зберегти</button>
+        </div>
+      </form>
+
+      <div class="active-task-box">
+        <label for="active-task-select" class="field-label">Активна задача для фокусу</label>
+        <select id="active-task-select" class="select-control">
+          <option value="">— Без прив’язки до задачі —</option>
+        </select>
+        <p id="active-task-meta" class="active-task-meta">Оберіть задачу, щоб рахувати її Pomodoro 🍅</p>
+      </div>
+
+      <div class="daily-stats" aria-label="Статистика фокусу за сьогодні">
+        <div class="stat-item">
+          <span class="stat-label">Сесій сьогодні</span>
+          <strong id="today-sessions-count" class="stat-value">0</strong>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-label">Хвилин фокусу</span>
+          <strong id="today-minutes-count" class="stat-value">0 хв</strong>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <p>FocusBoard · Локальне автозбереження в браузері · Клавіші: <kbd>N</kbd> — нова задача, <kbd>/</kbd> — пошук</p>
+  </footer>
+
+  <!-- Модальне вікно створення / редагування задачі -->
+  <div id="task-modal-backdrop" class="modal-backdrop" hidden>
+    <div
+      id="task-modal"
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="task-modal-title"
+    >
+      <header class="modal-header">
+        <h2 id="task-modal-title" class="modal-title">Нова задача</h2>
+        <button type="button" id="close-modal-btn" class="icon-btn" aria-label="Закрити вікно">
+          ✕
+        </button>
+      </header>
+
+      <form id="task-form" class="modal-body">
+        <input type="hidden" id="task-id-input">
+
+        <div class="form-group">
+          <label for="task-title-input" class="field-label">Назва задачі <span class="required-mark">*</span></label>
+          <input
+            type="text"
+            id="task-title-input"
+            class="input-control"
+            placeholder="Наприклад: Підготувати дизайн-систему проєкту"
+            maxlength="140"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="task-desc-input" class="field-label">Опис</label>
+          <textarea
+            id="task-desc-input"
+            class="input-control textarea-control"
+            rows="3"
+            placeholder="Деталі, нотатки або критерії готовності…"
+          ></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-column-select" class="field-label">Колонка</label>
+            <select id="task-column-select" class="select-control">
+              <option value="todo">До виконання</option>
+              <option value="in-progress">У роботі</option>
+              <option value="review">Перевірка</option>
+              <option value="done">Готово</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="task-priority-select" class="field-label">Пріоритет</label>
+            <select id="task-priority-select" class="select-control">
+              <option value="high">Високий</option>
+              <option value="medium" selected>Середній</option>
+              <option value="low">Низький</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-due-input" class="field-label">Дедлайн</label>
+            <input type="date" id="task-due-input" class="input-control mono-input">
+          </div>
+
+          <div class="form-group">
+            <label for="task-pomodoros-input" class="field-label">Виконано Pomodoro (🍅)</label>
+            <input type="number" id="task-pomodoros-input" class="input-control mono-input" min="0" max="999" value="0">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-tags-input" class="field-label">Теги (через кому)</label>
+          <input
+            type="text"
+            id="task-tags-input"
+            class="input-control"
+            placeholder="дизайн, фронтенд, реліз"
+          >
+        </div>
+
+        <div class="form-group">
+          <div class="subtasks-header">
+            <label for="new-subtask-input" class="field-label">Підзадачі (чекліст)</label>
+            <span id="modal-subtasks-progress" class="subtasks-counter">0/0 виконано</span>
+          </div>
+          <div class="subtask-add-row">
+            <input
+              type="text"
+              id="new-subtask-input"
+              class="input-control"
+              placeholder="Додати крок чекліста…"
+              maxlength="120"
+            >
+            <button type="button" id="add-subtask-btn" class="btn btn-secondary">Додати</button>
+          </div>
+          <ul id="modal-subtasks-list" class="modal-subtasks-list" aria-label="Список підзадач"></ul>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" id="delete-task-btn" class="btn btn-danger-ghost" hidden>
+            Видалити задачу
+          </button>
+          <div class="modal-footer-right">
+            <button type="button" id="cancel-modal-btn" class="btn btn-secondary">Скасувати</button>
+            <button type="submit" id="save-task-btn" class="btn btn-primary">Зберегти задачу</button>
+          </div>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Сповіщення (Toast) -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
